@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verificador de Hashes de Aplicaciones</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Geist', 'Monaco', monospace, sans-serif;
+            background: linear-gradient(135deg, rgba(10, 10, 20, 0.95) 0%, rgba(15, 20, 45, 0.95) 100%), 
+                        url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/candado-SfgCZXuetn7PJfm3ZF8kXkk1dJh4CR.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(15, 15, 30, 0.85);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 48px 36px;
+            box-shadow: 
+                0 0 30px rgba(0, 255, 255, 0.1),
+                0 0 60px rgba(255, 0, 128, 0.05),
+                inset 0 1px 1px rgba(255, 255, 255, 0.1);
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+            border: 1px solid rgba(0, 255, 255, 0.2);
+        }
+
+        h1 {
+            color: #00FFFF;
+            margin-bottom: 12px;
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            text-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+        }
+
+        .subtitle {
+            color: #AAAAAA;
+            font-size: 13px;
+            margin-bottom: 40px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+
+        .app-button {
+            padding: 14px 24px;
+            border: 2px solid;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Monaco', monospace;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .app-button:nth-child(1) {
+            background-color: rgba(255, 0, 128, 0.1);
+            border-color: #FF0080;
+            color: #FF0080;
+            box-shadow: inset 0 0 10px rgba(255, 0, 128, 0.2);
+        }
+
+        .app-button:nth-child(1):hover {
+            background-color: rgba(255, 0, 128, 0.2);
+            box-shadow: 0 0 20px rgba(255, 0, 128, 0.6), inset 0 0 10px rgba(255, 0, 128, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .app-button:nth-child(2) {
+            background-color: rgba(0, 255, 255, 0.1);
+            border-color: #00FFFF;
+            color: #00FFFF;
+            box-shadow: inset 0 0 10px rgba(0, 255, 255, 0.2);
+        }
+
+        .app-button:nth-child(2):hover {
+            background-color: rgba(0, 255, 255, 0.2);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.6), inset 0 0 10px rgba(0, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .app-button:nth-child(3) {
+            background-color: rgba(0, 255, 200, 0.1);
+            border-color: #00FFC8;
+            color: #00FFC8;
+            box-shadow: inset 0 0 10px rgba(0, 255, 200, 0.2);
+        }
+
+        .app-button:nth-child(3):hover {
+            background-color: rgba(0, 255, 200, 0.2);
+            box-shadow: 0 0 20px rgba(0, 255, 200, 0.6), inset 0 0 10px rgba(0, 255, 200, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .app-button:active {
+            transform: translateY(0);
+        }
+
+        .result-container {
+            background: rgba(10, 10, 20, 0.8);
+            border-radius: 12px;
+            padding: 24px;
+            margin-top: 32px;
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            min-height: 120px;
+            display: none;
+            box-shadow: 
+                0 0 20px rgba(0, 255, 255, 0.15),
+                inset 0 1px 1px rgba(255, 255, 255, 0.05);
+        }
+
+        .result-container.active {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-title {
+            color: #00FFFF;
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 18px;
+            text-align: left;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.4);
+        }
+
+        .hash-item {
+            background: rgba(25, 25, 45, 0.8);
+            padding: 14px 16px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            text-align: left;
+            border-left: 3px solid #FF0080;
+            box-shadow: 0 0 10px rgba(255, 0, 128, 0.1);
+            transition: all 0.2s ease;
+        }
+
+        .hash-item:hover {
+            background: rgba(35, 35, 55, 0.9);
+            border-left-color: #00FFFF;
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.2);
+        }
+
+        .hash-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .hash-label {
+            color: #00FFFF;
+            font-weight: 700;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 8px;
+            text-shadow: 0 0 8px rgba(0, 255, 255, 0.3);
+        }
+
+        .hash-value {
+            color: #CCCCCC;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 11px;
+            word-break: break-all;
+            line-height: 1.6;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 8px;
+            border-radius: 6px;
+            border: 1px solid rgba(0, 255, 255, 0.1);
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 32px 24px;
+            }
+
+            h1 {
+                font-size: 24px;
+                margin-bottom: 8px;
+            }
+
+            .subtitle {
+                font-size: 11px;
+            }
+
+            .app-button {
+                padding: 12px 20px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Hash Verifier</h1>
+        <div class="subtitle">Verificador de integridad de aplicaciones</div>
+        
+        <div class="button-group">
+            <button class="app-button" onclick="showHashes('plink')">plink.exe</button>
+            <button class="app-button" onclick="showHashes('putty')">putty.exe</button>
+            <button class="app-button" onclick="showHashes('virtualbox')">VirtualBox-7.0.8</button>
+        </div>
+
+        <div class="result-container" id="resultContainer">
+            <div class="result-title" id="resultTitle"></div>
+            <div id="hashesContent"></div>
+        </div>
+    </div>
+
+    <script>
+        const hashes = {
+            plink: {
+                name: 'plink.exe',
+                md5: '269ce7b3a3fcdf735cd8a37c04abfdae',
+                sha1: '46ddfbbb5b4193279b9e024a5d013f5d825fcdf5',
+                sha256: '50479953865b30775056441b10fdcb984126ba4f98af4f64756902a807b453e7'
+            },
+            putty: {
+                name: 'putty.exe',
+                md5: '36e31f610eef3223154e6e8fd074190f',
+                sha1: '1f2800382cd71163c10e5ce0a32b60297489fbb5',
+                sha256: '16cbe40fb24ce2d422afddb5a90a5801ced32ef52c22c2fc77b25a90837f28ad'
+            },
+            virtualbox: {
+                name: 'VirtualBox-7.0.8-156879-Win.exe',
+                md5: '5277068968032af616e7e4cc86f1d3c2',
+                sha1: '6e3e2912d2131bb249f416088ee49088ab841580',
+                sha256: '8a2da26ca69c1ddfc50fb65ee4fa8f269e692302046df4e2f48948775ba6339a'
+            }
+        };
+
+        function showHashes(app) {
+            const data = hashes[app];
+            const resultContainer = document.getElementById('resultContainer');
+            const resultTitle = document.getElementById('resultTitle');
+            const hashesContent = document.getElementById('hashesContent');
+
+            resultTitle.textContent = data.name;
+
+            hashesContent.innerHTML = `
+                <div class="hash-item">
+                    <div class="hash-label">MD5</div>
+                    <div class="hash-value">${data.md5}</div>
+                </div>
+                <div class="hash-item">
+                    <div class="hash-label">SHA1</div>
+                    <div class="hash-value">${data.sha1}</div>
+                </div>
+                <div class="hash-item">
+                    <div class="hash-label">SHA256</div>
+                    <div class="hash-value">${data.sha256}</div>
+                </div>
+            `;
+
+            resultContainer.classList.add('active');
+        }
+    </script>
+</body>
+</html>
